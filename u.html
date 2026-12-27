@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#FAFAF9"><title>다옴소파 AI 소파 합성</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#FAFAF9"><title>다옴 놓아보기</title>
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:#FAFAF9;color:#191919;font:15px/24px "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
@@ -25,7 +25,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const end=(t,s)=>page(`<div class="c"><h1>${esc(t)}</h1><p class="m">${esc(s)}</p></div>`);
 const gone=()=>end('링크 시간이 지났어요',mode==='r'?'사진이 더 필요하시면 매장에 말씀해주세요.':'매장 직원에게 새 QR을 요청해주세요.');
 function drawUp(msg){
-  page(`<div><div class="m">AI 소파 합성</div><h1>거실 사진을 보내주세요</h1><p class="m" style="margin-top:8px">우리 집에 소파를 놓은 모습을 보여드려요.</p></div>
+  page(`<div><div class="m">다옴 놓아보기</div><h1>거실 사진을 보내주세요</h1><p class="m" style="margin-top:8px">우리 집에 소파를 놓은 모습을 보여드려요.</p></div>
 <div class="card"><b>이렇게 찍으면 좋아요</b><div class="m">소파 놓을 벽 전체가 보이게<br>바닥까지 한 장에 나오게<br>밝은 곳에서 정면으로</div></div>
 <div class="m">${pics.length?`고른 사진 ${pics.length}장 · `:''}최대 ${room}장</div><div class="g">${pics.map((p,i)=>`<div class="t"><img alt="고른 사진 ${i+1}" src="${p}"><button data-x="${i}" aria-label="사진 ${i+1} 빼기" ${busy?'disabled':''}><span>×</span></button></div>`).join('')}${pics.length<room?`<label class="btn add ${pics.length?'':'one'}">${pics.length?'+ 추가':'+ 사진 고르기'}<input id="f" type="file" accept="image/*" multiple ${busy?'disabled':''}></label>`:''}</div>
 <div role="status" class="w">${esc(msg||'')}</div><div class="sp"></div><p class="s">사진은 소파 합성에만 쓰고 24시간 뒤 삭제해요. 합성할 때 외부 AI 서비스로 전송돼요.</p><button class="pri" id="go" ${pics.length&&!busy?'':'disabled'}>${pics.length?`사진 ${pics.length}장 보내기`:'사진을 골라주세요'}</button>`);
@@ -38,7 +38,7 @@ async function send(){busy=true;const n=pics.length;let sent=0;drawUp();const b=
   try{while(pics.length){b.textContent=`보내는 중 ${sent+1}/${n}`;const r=await call({a:'up',d:pics[0]});if(r.gone)return gone();if(!r.ok)throw new Error(r.error);pics.shift();sent++;room=r.room}
     busy=false;page(`<div class="c"><div class="ok" aria-hidden="true">✓</div><div><h1>사진을 보냈어요</h1><p class="m" style="margin-top:8px">이제 매장 태블릿에서 이어서 볼게요.<br>이 화면은 닫으셔도 돼요.</p></div></div>${room>0?'<button id="m">사진 더 보내기</button>':''}`);const m=document.getElementById('m');if(m)m.onclick=()=>drawUp();
   }catch(e){busy=false;drawUp((sent?`${sent}장은 보냈어요. `:'')+'나머지를 보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.')}}
-async function result(r){const n=r.count;page(`<div><div class="m">AI 소파 합성</div><h1>우리 집에 놓은 모습이에요</h1></div>${Array.from({length:n},(_,i)=>`<figure style="margin:0"><div class="r m" id="r${i}">불러오는 중…</div><figcaption class="m" style="margin-top:6px">${esc(r.labels[i]||'')}</figcaption></figure>`).join('')}<div class="sp"></div><p class="s">AI로 만든 이미지라 실제 크기와 색상은 조금 다를 수 있어요. 링크는 곧 닫히니 미리 저장해주세요.</p><p class="s" id="t" role="status"></p><button class="pri" id="sv" disabled>사진 저장하기</button>`);
+async function result(r){const n=r.count;page(`<div><div class="m">다옴 놓아보기</div><h1>우리 집에 놓은 모습이에요</h1></div>${Array.from({length:n},(_,i)=>`<figure style="margin:0"><div class="r m" id="r${i}">불러오는 중…</div><figcaption class="m" style="margin-top:6px">${esc(r.labels[i]||'')}</figcaption></figure>`).join('')}<div class="sp"></div><p class="s">AI로 만든 이미지라 실제 크기와 색상은 조금 다를 수 있어요. 링크는 곧 닫히니 미리 저장해주세요.</p><p class="s" id="t" role="status"></p><button class="pri" id="sv" disabled>사진 저장하기</button>`);
   const fs=(await Promise.all(Array.from({length:n},async(_,i)=>{const el=document.getElementById('r'+i);try{const x=await call({a:'img',i});if(!x.ok)throw 0;el.innerHTML='<img alt="합성 결과 '+(i+1)+'">';el.firstChild.src=x.d;const bl=await(await fetch(x.d)).blob();return new File([bl],`다옴소파_합성_${i+1}.jpg`,{type:bl.type})}catch(_){el.textContent='사진을 불러오지 못했어요. 새로고침해주세요.';return null}}))).filter(Boolean);
   const sv=document.getElementById('sv');sv.disabled=!fs.length;sv.onclick=async()=>{const ios=/iPhone|iPad/.test(navigator.userAgent);
     if(ios&&navigator.canShare&&navigator.canShare({files:fs})){try{return await navigator.share({files:fs})}catch(e){if(e.name==='AbortError')return}}
