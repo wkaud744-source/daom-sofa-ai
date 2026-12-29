@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#EEEEE9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="다옴 매장용"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><title>다옴 매장용 설치</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100vh;min-height:100dvh;background:#EEEEE9;color:#191919;font:16px/24px Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.01em;display:grid;place-items:center;padding:24px 20px;word-break:keep-all}
+main{width:100%;max-width:400px;text-align:center}main>img{width:96px;height:96px;border-radius:22px}h1{font-size:26px;line-height:34px;letter-spacing:-.02em;margin:20px 0 6px}p{margin:0;color:#6B6B6B}
+button,a.b{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:0;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;background:#141413;color:#fff;margin-top:28px}a.b{background:#F2F2F1;color:#191919;font-weight:600;margin-top:10px}button:focus-visible,a:focus-visible{outline:2px solid #141413;outline-offset:2px}
+ol{text-align:left;background:#fff;border:1px solid #ECEBE9;border-radius:0;margin:28px 0 0;padding:18px 18px 18px 40px}li+li{margin-top:10px}#msg{margin-top:14px;font-size:14px}</style></head><body><main><img src="icon-192.png" alt=""><h1>다옴 매장용</h1><p>매장 태블릿에서 고객님이 쓰시는 앱이에요</p>
+<button id="go" type="button" hidden>앱 설치하기</button><ol id="ios" hidden><li>사파리에서 <b>공유 버튼</b>을 눌러요</li><li><b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 눌러요</li></ol><a class="b" href="app.html">설치하지 않고 열기</a><p id="msg" role="status"></p></main>
+<script>
+var ev=null,$=function(i){return document.getElementById(i)},u=navigator.userAgent,ios=/iPhone|iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),inApp=/KAKAOTALK|Instagram|NAVER\(inapp/i.test(u);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+function say(t){$('msg').textContent=t}
+if(inApp){if(/KAKAOTALK/i.test(u))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);say(ios?'사파리에서 이 주소를 열어주세요':'크롬에서 이 주소를 열어주세요')}
+if(ios)$('ios').hidden=false;else $('go').hidden=false;
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;say('')});
+addEventListener('appinstalled',function(){$('go').hidden=true;say('설치했어요. 홈 화면이나 앱 목록에서 열어주세요.')});
+$('go').onclick=function(){if(ev){ev.prompt();ev=null}else say('이미 설치돼 있거나 준비 중이에요. 잠시 뒤 다시 눌러보고, 안 되면 크롬이나 엣지에서 열어주세요.')};
+</script></body></html>
