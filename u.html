@@ -12,23 +12,32 @@ button,.btn{font:600 16px/1.2 inherit;font-family:inherit;border:0;border-radius
 .g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.t{position:relative;height:110px;border-radius:16px;overflow:hidden;background:#E4E1DC}.t img{width:100%;height:100%;object-fit:cover;display:block}
 .t button{position:absolute;right:0;top:0;width:44px;min-height:44px;background:none;color:#fff;font-size:18px}.t button span{width:26px;height:26px;border-radius:99px;background:rgba(25,25,25,.82);display:grid;place-items:center}
 .add{position:relative;height:110px;border:2px dashed #B9B6B0;background:#fff;font-size:14px}.add.one{grid-column:1/-1}.add input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:0}
-.sp{flex:1}.w{color:#9B2C22}.c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}.ok{width:64px;height:64px;border-radius:99px;background:#363636;color:#fff;font-size:30px;display:grid;place-items:center}
+.ag{display:grid;gap:2px}.ag label{display:flex;gap:12px;align-items:center;min-height:44px}.ag input{width:20px;height:20px;margin:0;flex:none;accent-color:#363636}.ag summary{min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px;font-size:14px;color:#6B6B6B;list-style:none}.ag summary::-webkit-details-marker{display:none}.ag details p{margin-bottom:12px}.sp{flex:1}.w{color:#9B2C22}.c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}.ok{width:64px;height:64px;border-radius:99px;background:#363636;color:#fff;font-size:30px;display:grid;place-items:center}
 .r{border-radius:20px;overflow:hidden;background:#E4E1DC;min-height:200px;display:grid;place-items:center}.r img{width:100%;display:block}
 </style></head><body><main id="a"><div class="br">다옴소파</div><div class="c m">불러오는 중…</div></main>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzEIA2HZmlJipjJCEdTybd9KPZQRYmbCVlYhE56D9zgH-mLafjKf8PD3IKQM_irY3ZdQA/exec';
-const A=document.getElementById('a'),h=location.hash.slice(1),mode=h[0],k=h.slice(1);let pics=[],room=3,busy=false;
+const A=document.getElementById('a'),h=location.hash.slice(1),mode=h[0],k=h.slice(1),SHOP=mode==='s';let pics=[],room=3,busy=false,ag=[false,false];
 // Content-Type을 지정하지 않으면 사전 요청 없이 바로 전송돼 빠름
 const call=async o=>{const r=await fetch(API,{method:'POST',body:JSON.stringify({k,...o})});return r.json()};
 const page=x=>{A.innerHTML='<div class="br">다옴소파</div>'+x};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const end=(t,s)=>page(`<div class="c"><h1>${esc(t)}</h1><p class="m">${esc(s)}</p></div>`);
-const gone=()=>end('링크 시간이 지났어요',mode==='r'?'사진이 더 필요하시면 매장에 말씀해주세요.':'매장 직원에게 새 QR을 요청해주세요.');
+const gone=()=>end('링크 시간이 지났어요',mode==='r'?'사진이 더 필요하시면 매장에 말씀해주세요.':SHOP?'태블릿에서 처음으로를 누르고 QR을 다시 띄워주세요.':'매장 직원에게 새 QR을 요청해주세요.');
+/* 매장 태블릿에서 띄운 QR(#s)로 들어온 고객: 직접 동의를 받은 뒤에만 보낼 수 있음 */
+const okA=()=>!SHOP||ag[0]&&ag[1],label=()=>!pics.length?'사진을 골라주세요':okA()?`사진 ${pics.length}장 보내기`:'위 두 가지에 동의해주세요';
+const AGREE=()=>`<div class="ag"><label><input type="checkbox" data-a="0" ${ag[0]?'checked':''} ${busy?'disabled':''}><span>집 사진 이용에 동의해요 (필수)</span></label><label><input type="checkbox" data-a="1" ${ag[1]?'checked':''} ${busy?'disabled':''}><span>사진을 해외 AI 회사로 보내는 데 동의해요 (필수)</span></label><details><summary>개인정보 안내 보기</summary><div class="s">
+<p><b>1. 사진 이용 (필수)</b><br>받는 정보: 올려주신 집 사진, 벽 길이, 고른 제품과 색상, 횟수를 세기 위한 임의 번호<br>쓰는 곳: 소파를 놓은 예시 사진 만들기<br>보관: 집 사진과 휴대폰으로 받아 가신 결과 사진은 24시간 뒤 지워요. 임의 번호는 하루 단위로 지워요. 제품, 색상, 벽 길이는 누구인지 알 수 없는 상태로 남겨 제품 개선에 써요.</p>
+<p><b>2. 해외로 보내기 (필수)</b><br>보내는 정보: 집 사진<br>받는 회사: fal - Features &amp; Labels, Inc. (fal.ai/privacy), Google LLC (policies.google.com/privacy), OpenRouter, Inc. (privacy@openrouter.ai)<br>나라: 미국 등 각 회사의 서버가 있는 나라<br>때와 방법: 소파를 지우거나 놓을 때마다 암호화된 인터넷 연결로<br>목적: 기존 소파 지우기, 벽 위치 읽기, 소파를 놓은 사진 만들기<br>보관: fal에는 요청 기록을 남기지 않고 만든 사진을 1시간 뒤 지우도록 설정했어요. 그 밖에는 각 회사의 정책을 따라요.</p>
+<p><b>3. 동의하지 않을 권리</b><br>동의하지 않으셔도 돼요. 태블릿에서 예시 거실로 해보실 수 있어요.</p>
+<p><b>4. 부탁드려요</b><br>사람 얼굴이나 서류처럼 개인정보가 보이는 사진은 올리지 말아주세요. 만 14세 미만은 이용할 수 없어요.</p>
+<p><b>5. 문의</b><br>개인정보 보호책임자 최자명 (다옴소파) 031-791-1005</p></div></details></div>`;
 function drawUp(msg){
   page(`<div><div class="m">다옴 놓아보기</div><h1>거실 사진을 보내주세요</h1><p class="m" style="margin-top:8px">우리 집에 소파를 놓은 모습을 보여드려요.</p></div>
 <div class="card"><b>이렇게 찍으면 좋아요</b><div class="m">소파 놓을 벽 전체가 보이게<br>바닥까지 한 장에 나오게<br>밝은 곳에서 정면으로</div></div>
 <div class="m">${pics.length?`고른 사진 ${pics.length}장 · `:''}최대 ${room}장</div><div class="g">${pics.map((p,i)=>`<div class="t"><img alt="고른 사진 ${i+1}" src="${p}"><button data-x="${i}" aria-label="사진 ${i+1} 빼기" ${busy?'disabled':''}><span>×</span></button></div>`).join('')}${pics.length<room?`<label class="btn add ${pics.length?'':'one'}">${pics.length?'+ 추가':'+ 사진 고르기'}<input id="f" type="file" accept="image/*" multiple ${busy?'disabled':''}></label>`:''}</div>
-<div role="status" class="w">${esc(msg||'')}</div><div class="sp"></div><p class="s">사진은 소파 합성에만 쓰고 24시간 뒤 삭제해요. 합성할 때 외부 AI 서비스로 전송돼요.</p><button class="pri" id="go" ${pics.length&&!busy?'':'disabled'}>${pics.length?`사진 ${pics.length}장 보내기`:'사진을 골라주세요'}</button>`);
+<div role="status" class="w">${esc(msg||'')}</div><div class="sp"></div>${SHOP?AGREE():'<p class="s">사진은 소파 합성에만 쓰고 24시간 뒤 삭제해요. 합성할 때 외부 AI 서비스로 전송돼요.</p>'}<button class="pri" id="go" ${pics.length&&!busy&&okA()?'':'disabled'}>${label()}</button>`);
+  A.querySelectorAll('[data-a]').forEach(c=>c.onchange=()=>{ag[c.dataset.a]=c.checked;const g=document.getElementById('go');g.disabled=!(pics.length&&!busy&&okA());g.textContent=label()});
   const f=document.getElementById('f');if(f)f.onchange=add;document.getElementById('go').onclick=send;
   A.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{pics.splice(+b.dataset.x,1);drawUp()});
 }
@@ -43,6 +52,6 @@ async function result(r){const n=r.count;page(`<div><div class="m">다옴 놓아
   const sv=document.getElementById('sv');sv.disabled=!fs.length;sv.onclick=async()=>{const ios=/iPhone|iPad/.test(navigator.userAgent);
     if(ios&&navigator.canShare&&navigator.canShare({files:fs})){try{return await navigator.share({files:fs})}catch(e){if(e.name==='AbortError')return}}
     fs.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()},i*400));document.getElementById('t').textContent='저장이 안 되면 사진을 길게 눌러 저장해주세요.'}}
-(async()=>{if(!/^[ur][a-f0-9]{32}$/.test(h))return end('QR을 다시 찍어주세요','주소가 올바르지 않아요.');
+(async()=>{if(!/^[urs][a-f0-9]{32}$/.test(h))return end('QR을 다시 찍어주세요','주소가 올바르지 않아요.');
   try{const r=await call({a:'info'});if(!r.ok)return gone();if(r.m==='dn')return result(r);room=r.room;room>0?drawUp():end('사진을 모두 받았어요','매장 태블릿에서 이어서 볼게요.')}catch(e){end('연결하지 못했어요','인터넷 연결을 확인하고 새로고침해주세요.')}})();
 </script></body></html>
